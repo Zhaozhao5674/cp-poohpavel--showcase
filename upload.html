@@ -1,0 +1,293 @@
+<section class="upload-section">
+    <div class="container">
+        <h1>上传内容</h1>
+        
+        <div class="upload-container">
+            <!-- 上传表单 -->
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="videoType">内容类型</label>
+                    <select id="videoType" name="type" required>
+                        <option value="">选择类型</option>
+                        <option value="综艺">综艺节目</option>
+                        <option value="电视剧">电视剧</option>
+                        <option value="花絮">幕后花絮</option>
+                        <option value="混剪">粉丝混剪</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cpSelect">关联CP</label>
+                    <select id="cpSelect" name="cpId">
+                        <option value="">选择CP</option>
+                        <!-- 动态加载CP选项 -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="videoTitle">标题</label>
+                    <input type="text" id="videoTitle" name="title" required placeholder="请输入视频标题">
+                </div>
+                
+                <div class="form-group">
+                    <label for="videoDescription">描述</label>
+                    <textarea id="videoDescription" name="description" rows="4" placeholder="请输入视频描述"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="videoFile">选择视频文件</label>
+                    <div class="file-upload">
+                        <input type="file" id="videoFile" name="video" accept="video/*" required>
+                        <label for="videoFile" class="file-label">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>点击选择视频文件</span>
+                        </label>
+                        <div id="fileName"></div>
+                    </div>
+                    <p class="file-hint">支持格式: MP4, WebM, AVI (最大100MB)</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="thumbnail">缩略图 (可选)</label>
+                    <input type="file" id="thumbnail" name="thumbnail" accept="image/*">
+                </div>
+                
+                <button type="submit" class="btn upload-btn">
+                    <i class="fas fa-upload"></i> 开始上传
+                </button>
+                
+                <div id="progressContainer" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span id="progressText">0%</span>
+                </div>
+                
+                <div id="uploadStatus"></div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<style>
+.upload-section {
+    padding: 60px 0;
+}
+
+.upload-container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: white;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.file-upload {
+    position: relative;
+    margin-top: 10px;
+}
+
+.file-upload input[type="file"] {
+    display: none;
+}
+
+.file-label {
+    display: inline-block;
+    padding: 15px 20px;
+    background: #f8f9fa;
+    border: 2px dashed #ddd;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+    width: 100%;
+    transition: all 0.3s;
+}
+
+.file-label:hover {
+    border-color: var(--primary-color);
+    background: #fff;
+}
+
+.file-label i {
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+    display: block;
+}
+
+.file-label span {
+    display: block;
+    color: var(--gray-color);
+}
+
+.file-hint {
+    font-size: 0.9rem;
+    color: var(--gray-color);
+    margin-top: 5px;
+}
+
+.upload-btn {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.1rem;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.upload-btn:hover {
+    background: #ff4d87;
+}
+
+.progress-container {
+    margin-top: 20px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 20px;
+    background: #f0f0f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--primary-color);
+    width: 0%;
+    transition: width 0.3s;
+}
+
+#uploadStatus {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+</style>
+
+<script>
+// 上传功能JS
+document.getElementById('videoFile').addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || '未选择文件';
+    document.getElementById('fileName').textContent = `已选择: ${fileName}`;
+});
+
+document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const uploadBtn = document.querySelector('.upload-btn');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const statusDiv = document.getElementById('uploadStatus');
+    
+    // 显示进度条
+    progressContainer.style.display = 'block';
+    uploadBtn.disabled = true;
+    uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 上传中...';
+    
+    try {
+        const response = await fetch('http://localhost:3000/api/upload/video', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            statusDiv.className = 'success';
+            statusDiv.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <strong>上传成功!</strong>
+                <p>视频已保存: ${result.video.originalName}</p>
+            `;
+            
+            // 重置表单
+            document.getElementById('uploadForm').reset();
+            document.getElementById('fileName').textContent = '';
+        } else {
+            throw new Error(result.error || '上传失败');
+        }
+    } catch (error) {
+        statusDiv.className = 'error';
+        statusDiv.innerHTML = `
+            <i class="fas fa-exclamation-circle"></i>
+            <strong>上传失败!</strong>
+            <p>${error.message}</p>
+        `;
+    } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.innerHTML = '<i class="fas fa-upload"></i> 开始上传';
+        progressContainer.style.display = 'none';
+    }
+});
+
+// 加载CP列表到下拉框
+async function loadCPs() {
+    try {
+        const response = await fetch('http://localhost:3000/api/cps');
+        const cps = await response.json();
+        
+        const select = document.getElementById('cpSelect');
+        cps.forEach(cp => {
+            const option = document.createElement('option');
+            option.value = cp.id;
+            option.textContent = cp.name;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        console.error('加载CP列表失败:', error);
+    }
+}
+
+// 页面加载时执行
+document.addEventListener('DOMContentLoaded', loadCPs);
+</script>

@@ -1,0 +1,98 @@
+<section class="video-library">
+    <div class="container">
+        <h1>视频库</h1>
+        
+        <!-- 视频播放器 -->
+        <div class="video-player-container">
+            <video id="mainVideo" controls width="100%">
+                <source src="" type="video/mp4">
+                您的浏览器不支持视频播放。
+            </video>
+        </div>
+        
+        <!-- 视频列表 -->
+        <div class="video-list">
+            <h2>视频列表</h2>
+            <div class="video-items" id="videoList">
+                <!-- 动态加载视频 -->
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.video-library {
+    padding: 60px 0;
+}
+
+.video-player-container {
+    margin-bottom: 40px;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.video-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.video-item {
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.video-item:hover {
+    transform: scale(1.05);
+}
+
+.video-thumbnail {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.video-info h4 {
+    margin: 10px 0 5px;
+}
+</style>
+
+<script>
+// 视频数据
+const videoData = [
+    {
+        id: 1,
+        title: "CP甜蜜时刻",
+        url: "videos/sweet-moment.mp4",
+        thumbnail: "assets/thumbnails/video1.jpg",
+        duration: "5:30",
+        views: 1250,
+        cpId: 1
+    }
+];
+
+function playVideo(videoUrl) {
+    const videoPlayer = document.getElementById('mainVideo');
+    videoPlayer.src = videoUrl;
+    videoPlayer.load();
+    videoPlayer.play();
+}
+
+// 加载视频列表
+function loadVideoList() {
+    const container = document.getElementById('videoList');
+    videoData.forEach(video => {
+        container.innerHTML += `
+            <div class="video-item" onclick="playVideo('${video.url}')">
+                <img src="${video.thumbnail}" alt="${video.title}" class="video-thumbnail">
+                <div class="video-info">
+                    <h4>${video.title}</h4>
+                    <p>${video.duration} • ${video.views}次观看</p>
+                </div>
+            </div>
+        `;
+    });
+}
+</script>
